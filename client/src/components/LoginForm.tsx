@@ -5,11 +5,17 @@ import { Button } from './ui/button';
 import { Label } from './ui/label';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 
-function LoginForm({ onLogin }) {
-  const [username, setUsername] = useState('');
-  const [role, setRole] = useState('survivor');
+type UserRole = 'survivor' | 'admin';
 
-  const handleSubmit = (e) => {
+interface LoginFormProps {
+  onLogin: (username: string, role: UserRole) => void;
+}
+
+function LoginForm({ onLogin }: LoginFormProps) {
+  const [username, setUsername] = useState<string>('');
+  const [role, setRole] = useState<UserRole>('survivor');
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (username.trim()) {
       onLogin(username.trim(), role);
@@ -40,14 +46,22 @@ function LoginForm({ onLogin }) {
             </div>
             <div className="space-y-3">
               <Label>Role</Label>
-              <RadioGroup value={role} onValueChange={setRole} className="flex gap-6">
+              <RadioGroup
+                value={role}
+                onValueChange={(value) => setRole(value as UserRole)}
+                className="flex gap-6"
+              >
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="survivor" id="survivor" />
-                  <Label htmlFor="survivor" className="cursor-pointer font-normal">Survivor</Label>
+                  <Label htmlFor="survivor" className="cursor-pointer font-normal">
+                    Survivor
+                  </Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="admin" id="admin" />
-                  <Label htmlFor="admin" className="cursor-pointer font-normal">Admin</Label>
+                  <Label htmlFor="admin" className="cursor-pointer font-normal">
+                    Admin
+                  </Label>
                 </div>
               </RadioGroup>
             </div>
@@ -62,3 +76,4 @@ function LoginForm({ onLogin }) {
 }
 
 export default LoginForm;
+

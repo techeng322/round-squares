@@ -4,26 +4,38 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3001';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
-function AdminPanel({ username, onRoundCreated }) {
-  const [isCreating, setIsCreating] = useState(false);
-  const [message, setMessage] = useState('');
+interface AdminPanelProps {
+  username: string;
+  onRoundCreated: () => void;
+}
+
+function AdminPanel({ username, onRoundCreated }: AdminPanelProps) {
+  const [isCreating, setIsCreating] = useState<boolean>(false);
+  const [message, setMessage] = useState<string>('');
 
   const handleCreateRound = async () => {
     setIsCreating(true);
     setMessage('');
-    
+
     try {
       // First ensure user is admin
       await axios.post(`${API_URL}/api/users/${username}/admin`);
       // Then create round
-      await axios.post(`${API_URL}/api/rounds`, { username, role: 'admin' });
+      await axios.post(`${API_URL}/api/rounds`, {
+        username,
+        role: 'admin',
+      });
       setMessage('Раунд успешно создан!');
       onRoundCreated();
       setTimeout(() => setMessage(''), 3000);
     } catch (error) {
-      setMessage(error.response?.data?.error || 'Ошибка при создании раунда');
+      if (axios.isAxiosError(error)) {
+        setMessage(error.response?.data?.error || 'Ошибка при создании раунда');
+      } else {
+        setMessage('Ошибка при создании раунда');
+      }
       setTimeout(() => setMessage(''), 3000);
     } finally {
       setIsCreating(false);
@@ -36,8 +48,8 @@ function AdminPanel({ username, onRoundCreated }) {
         <CardTitle className="text-secondary">Панель администратора</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Button 
-          onClick={handleCreateRound} 
+        <Button
+          onClick={handleCreateRound}
           disabled={isCreating}
           variant="secondary"
           className="w-full"
@@ -45,12 +57,14 @@ function AdminPanel({ username, onRoundCreated }) {
           {isCreating ? 'Создание...' : 'Создать новый раунд'}
         </Button>
         {message && (
-          <div className={cn(
-            "p-3 rounded-md text-center text-sm font-medium",
-            message.includes('Ошибка') 
-              ? "bg-destructive text-destructive-foreground" 
-              : "bg-primary text-primary-foreground"
-          )}>
+          <div
+            className={cn(
+              'p-3 rounded-md text-center text-sm font-medium',
+              message.includes('Ошибка')
+                ? 'bg-destructive text-destructive-foreground'
+                : 'bg-primary text-primary-foreground'
+            )}
+          >
             {message}
           </div>
         )}
@@ -60,3 +74,4 @@ function AdminPanel({ username, onRoundCreated }) {
 }
 
 export default AdminPanel;
+

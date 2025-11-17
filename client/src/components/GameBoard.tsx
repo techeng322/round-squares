@@ -2,18 +2,41 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { cn } from '@/lib/utils';
 
-function GameBoard({ 
-  currentRound, 
-  roundStatus, 
-  timeRemaining, 
-  username, 
-  userScore, 
-  leaderboard,
-  onTap 
-}) {
-  const [tapAnimation, setTapAnimation] = useState(false);
+type RoundStatus = 'no_round' | 'cooldown' | 'active' | 'finished';
 
-  const formatTime = (seconds) => {
+interface Round {
+  id: string;
+  startTime: number;
+  endTime: number;
+}
+
+interface LeaderboardEntry {
+  username: string;
+  score: number;
+}
+
+interface GameBoardProps {
+  currentRound: Round | null;
+  roundStatus: RoundStatus;
+  timeRemaining: number;
+  username: string;
+  userScore: number;
+  leaderboard: LeaderboardEntry[];
+  onTap: () => void;
+}
+
+function GameBoard({
+  currentRound,
+  roundStatus,
+  timeRemaining,
+  username,
+  userScore,
+  leaderboard,
+  onTap,
+}: GameBoardProps) {
+  const [tapAnimation, setTapAnimation] = useState<boolean>(false);
+
+  const formatTime = (seconds: number): string => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
@@ -27,7 +50,7 @@ function GameBoard({
     }
   };
 
-  const getStatusText = () => {
+  const getStatusText = (): string => {
     switch (roundStatus) {
       case 'cooldown':
         return 'Cooldown';
@@ -40,7 +63,7 @@ function GameBoard({
     }
   };
 
-  const getStatusSubtext = () => {
+  const getStatusSubtext = (): string => {
     if (roundStatus === 'cooldown') {
       return `до начала раунда ${formatTime(timeRemaining)}`;
     } else if (roundStatus === 'active') {
@@ -63,17 +86,17 @@ function GameBoard({
         <div className="flex flex-col items-center gap-8">
           {/* Goose Container */}
           <div className="w-full flex justify-center">
-            <div 
+            <div
               className={cn(
-                "transition-transform duration-100 select-none",
-                tapAnimation && "scale-95",
-                roundStatus === 'active' && "hover:scale-105 cursor-pointer",
-                roundStatus !== 'active' && "cursor-not-allowed"
+                'transition-transform duration-100 select-none',
+                tapAnimation && 'scale-95',
+                roundStatus === 'active' && 'hover:scale-105 cursor-pointer',
+                roundStatus !== 'active' && 'cursor-not-allowed'
               )}
               onClick={handleTap}
             >
               <pre className="text-[8px] leading-tight font-mono text-foreground m-0">
-{`            ░░░░░░░░░░░░░░░            
+                {`            ░░░░░░░░░░░░░░░            
           ░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░           
         ░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░         
         ░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░         
@@ -101,18 +124,26 @@ function GameBoard({
           {roundStatus === 'finished' && currentRound && (
             <Card className="w-full">
               <CardHeader>
-                <CardTitle className="text-xl text-center">Статистика раунда</CardTitle>
+                <CardTitle className="text-xl text-center">
+                  Статистика раунда
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
                   <div className="flex justify-between items-center py-2 border-b">
                     <span className="text-foreground">Всего:</span>
-                    <span className="font-semibold">{leaderboard.reduce((sum, p) => sum + p.score, 0)}</span>
+                    <span className="font-semibold">
+                      {leaderboard.reduce((sum, p) => sum + p.score, 0)}
+                    </span>
                   </div>
                   {leaderboard.length > 0 && (
                     <div className="flex justify-between items-center py-2 border-b">
-                      <span className="text-yellow-400 font-semibold">Победитель - {leaderboard[0].username}:</span>
-                      <span className="text-yellow-400 font-bold text-lg">{leaderboard[0].score}</span>
+                      <span className="text-yellow-400 font-semibold">
+                        Победитель - {leaderboard[0].username}:
+                      </span>
+                      <span className="text-yellow-400 font-bold text-lg">
+                        {leaderboard[0].score}
+                      </span>
                     </div>
                   )}
                   <div className="flex justify-between items-center py-2">
@@ -130,3 +161,4 @@ function GameBoard({
 }
 
 export default GameBoard;
+
